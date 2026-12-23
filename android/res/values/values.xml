@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app">餓獸夜市</string>
+  <color name="water">#E0A06C</color>
+  <style name="Game" parent="@android:style/Theme.Material.NoActionBar">
+    <item name="android:windowBackground">@color/water</item>
+    <item name="android:statusBarColor">#33202B</item>
+    <item name="android:navigationBarColor">#33202B</item>
+  </style>
+</resources>

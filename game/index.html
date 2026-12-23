@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>餓獸夜市</title>
+<meta name="claude:search" content="餓獸夜市是一款直式手機塔防遊戲。玩家沿著夜市小路擺攤，用珍奶、鹽酥雞、臭豆腐等攤位把一波波餓獸餵飽，不讓牠們吃光廟口的供品。共有 12 個晚上、無盡模式、攤位升級、圖鑑，以及四種不限次數的道具。類型：塔防、策略、休閒遊戲。">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=LXGW+Marker+Gothic&display=swap">
+<style>
+:root{color-scheme:light;--sat:0px;--ink:#33202b;--paper:#fff1d6;--card:#fffaf0;--red:#d93a2f;--teal:#12807a;--yolk:#ffc233;--mute:#7d5f5c;--f:"Baloo 2","LXGW Marker Gothic","Noto Sans TC",sans-serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#e0a06c}
+body{color:var(--ink);font:600 16px/1.45 var(--f);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#app{position:relative;height:100%;overflow:hidden}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+h1,h2,p{margin:0}h2{font-weight:600;font-size:32px;line-height:1.1;text-wrap:balance}
+[hidden]{display:none!important}
+.awn{height:calc(20px + var(--sat));background:radial-gradient(circle at 50% 0,transparent 0) ,repeating-linear-gradient(90deg,var(--red) 0 24px,#fff7e6 24px 48px);-webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 12px) no-repeat,radial-gradient(circle 12px at 12px 0,#000 98%,transparent) bottom left/24px 12px repeat-x;mask:linear-gradient(#000 0 0) top/100% calc(100% - 12px) no-repeat,radial-gradient(circle 12px at 12px 0,#000 98%,transparent) bottom left/24px 12px repeat-x}
+.big{width:100%;min-height:56px;border-radius:16px;background:var(--red);color:#fff;font-size:22px;box-shadow:0 5px 0 #96231b}
+.big:active{transform:translateY(4px);box-shadow:0 1px 0 #96231b}
+.alt{min-height:50px;border-radius:14px;background:var(--paper);font-size:18px;box-shadow:0 4px 0 #c79a66;padding:0 10px}
+.alt:active{transform:translateY(3px);box-shadow:0 1px 0 #c79a66}
+.row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<canvas id="c" aria-label="夜市地圖"></canvas>
+
+<style>
+#hud{position:absolute;inset:0 0 auto;pointer-events:none}
+#hud .in{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;padding:2px 10px 0;max-width:560px;margin:auto}
+#hud button{pointer-events:auto;width:44px;height:44px;border-radius:14px;background:var(--paper);display:grid;place-items:center;font-size:18px;box-shadow:0 3px 0 #b98853}
+#nums{display:flex;justify-content:space-between;background:var(--ink);color:#fff7e6;border-radius:14px;height:40px;align-items:center;padding:0 14px;font-size:19px;font-variant-numeric:tabular-nums}
+#nums span{display:flex;align-items:center;gap:6px;white-space:nowrap}
+#nums svg{width:21px;height:21px}
+#nums small{font-size:15px;color:#e9cfae}
+#next{position:absolute;left:50%;transform:translateX(-50%);max-width:calc(100% - 24px);min-height:44px;padding:5px 16px;border-radius:22px;background:var(--teal);color:#fff;box-shadow:0 4px 0 #0a4f4b;font-size:17px;line-height:1.2;display:flex;align-items:center;gap:10px;white-space:nowrap}
+#next small{display:flex;gap:7px;align-items:center;font-size:15px}
+#next img{width:24px;height:24px;margin-right:-3px}
+#tip{position:absolute;left:50%;transform:translateX(-50%);width:min(340px,calc(100% - 24px));background:var(--card);border-radius:18px;padding:8px 14px 8px 8px;display:grid;grid-template-columns:58px minmax(0,1fr);gap:8px;align-items:center;box-shadow:0 4px 0 #b98853;pointer-events:none;font-size:15px;line-height:1.35}
+#tip img{width:58px;height:58px}#tip b{font-size:19px;display:block;font-weight:600}
+#toast{position:absolute;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff7e6;border-radius:14px;padding:7px 15px;font-size:16px;white-space:nowrap;max-width:calc(100% - 20px);overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+#dock{position:absolute;inset:auto 0 0;background:var(--paper);border-top:4px solid var(--ink);padding:8px 8px 10px;display:grid;gap:8px}
+#dock>*{width:100%;max-width:540px;margin:auto}
+#items{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.it{height:44px;border-radius:13px;background:var(--yolk);display:flex;align-items:center;justify-content:center;gap:4px;font-size:16px;box-shadow:0 4px 0 #c08510}
+.it:active{transform:translateY(3px);box-shadow:0 1px 0 #c08510}
+.it svg{width:23px;height:23px;flex:none}
+#shop{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.st{height:54px;border-radius:13px;background:var(--card);display:grid;grid-template-columns:34px minmax(0,1fr);align-items:center;text-align:left;padding:0 2px 0 1px;gap:2px;line-height:1.12;font-size:13.5px;border:2.5px solid #e2bd8b;touch-action:none}
+.st img{width:34px;height:34px;pointer-events:none}
+.st span{white-space:nowrap}
+.st b{display:block;font-size:16px;color:var(--teal);font-weight:700}
+.st.no b{color:var(--red)}.st.no img{opacity:.5}
+.st.on{border-color:var(--red);background:#ffe3c9}
+.st.lock{opacity:.45;border-style:dashed}
+#panel{min-height:115px;display:grid;grid-template-columns:62px minmax(0,1fr) 44px;gap:4px 8px;align-items:center}
+#panel img{width:62px;height:62px}
+#panel h3{margin:0;font-size:20px;font-weight:600;line-height:1.2}
+#panel p{font-size:15px;line-height:1.3;color:var(--mute)}
+#panel .bt{grid-column:1/-1;display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:7px}
+#panel .bt button{height:46px;border-radius:13px;background:var(--card);border:2.5px solid #e2bd8b;font-size:16px;line-height:1.1}
+#panel .bt .go{background:var(--teal);border-color:var(--teal);color:#fff}
+#panel .bt button:disabled{opacity:.5}
+#px{width:44px;height:44px;border-radius:13px;background:#f3d9b0;font-size:22px;align-self:start}
+</style>
+<header id="hud" hidden>
+  <div class="awn"></div>
+  <div class="in">
+    <button id="pause" aria-label="暫停"><svg viewBox="0 0 20 20" width="20" height="20" fill="#33202b"><rect x="4" y="3" width="4.5" height="14" rx="1.6"/><rect x="11.5" y="3" width="4.5" height="14" rx="1.6"/></svg></button>
+    <div id="nums"><span aria-label="供品"><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="8" fill="#ff8a3c"/><path d="M12 7c0-3 2-4 5-4-1 3-2 4-5 4z" fill="#5fb85a"/></svg><i id="nf" style="font-style:normal"></i></span><span aria-label="錢"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="#ffc233"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#c08510" stroke-width="2"/></svg><i id="nm" style="font-style:normal"></i></span><small id="nw"></small></div>
+    <button id="fast" aria-label="切換速度">1×</button>
+  </div>
+</header>
+<button id="next" hidden></button>
+<div id="tip" role="status" hidden></div>
+<div id="toast" role="status" hidden></div>
+<footer id="dock" hidden><div id="items"></div><div id="shop"></div><div id="panel" hidden></div></footer>
+
+<style>
+#home{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;pointer-events:none}
+#home>*{pointer-events:auto;width:100%}#cont{background:#ffe08a}
+#home header{text-align:center}
+#home h1{display:inline-block;margin-top:clamp(14px,4vh,40px);font-weight:600;font-size:clamp(56px,17.5vw,88px);line-height:1;color:#fff7e6;background:var(--red);padding:.16em .3em .2em;border-radius:.2em;border:.055em solid #fff7e6;box-shadow:0 0 0 .05em var(--ink),0 .13em 0 .05em var(--ink);white-space:nowrap}
+#home header p{margin-top:20px;font-size:18px;color:#fff7e6}
+#home nav{max-width:400px;padding:0 20px 20px;display:grid;gap:13px}
+#prog{text-align:center;color:#fff7e6;font-size:16px;min-height:23px}
+.sheet{position:absolute;inset:0;background:var(--paper);display:flex;flex-direction:column}
+.sheet header{display:flex;align-items:center;gap:12px;padding:8px 16px 10px;width:100%;max-width:560px;margin:0 auto}
+.sheet h2{flex:1}
+.sheet .x{width:44px;height:44px;border-radius:14px;background:#f3d9b0;font-size:26px;line-height:1}
+.rep{display:flex;align-items:center;gap:5px;font-size:20px}
+.rep::before{content:"";width:18px;height:18px;background:var(--red);clip-path:path("M9 17C3 12 0 9 0 5.500A4.5 4.5 0 0 1 9 4 4.5 4.5 0 0 1 18 5.500C18 9 15 12 9 17Z")}
+.body{overflow-y:auto;flex:1;overscroll-behavior:contain;padding:4px 16px 28px;width:100%;max-width:560px;margin:0 auto}
+#lvs{display:grid;align-items:start;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.lv{background:var(--card);border-radius:18px;padding:8px;box-shadow:0 4px 0 #dcb37d;display:grid;gap:6px}
+.lv .m{display:block;width:100%;text-align:left}
+.lv svg.map{width:100%;aspect-ratio:10/8.6;border-radius:12px;background:#e0a06c;display:block}
+.lv .n{display:flex;justify-content:space-between;align-items:center;padding:5px 4px 0;font-size:18px}
+.lv .n span:last-child{display:flex;gap:3px}
+.lv i{width:13px;height:13px;border-radius:50%;background:#ecd2aa}.lv i.y{background:var(--red)}
+.lv .en{min-height:44px;border-radius:12px;background:#d9ece4;color:#0a4f4b;font-size:15px}
+.lv.lock{opacity:.5}
+.li{display:grid;gap:12px}
+.up{background:var(--card);border-radius:18px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 14px;align-items:center;box-shadow:0 4px 0 #dcb37d}
+.up b,.al b{font-size:20px;font-weight:600;line-height:1.2}.up p,.al p{color:var(--mute);font-size:16px;line-height:1.35}
+.up .lvl{display:flex;gap:4px;margin-top:4px}.up .lvl i{flex:1;max-width:20px;height:8px;border-radius:4px;background:#ecd2aa}.up .lvl i.y{background:var(--teal)}
+.up button{grid-column:2;grid-row:1/4;min-width:84px;min-height:50px;border-radius:14px;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center}
+.up button .rep::before{background:#ffb3a8}.up button:disabled{background:#ecd2aa;color:var(--mute)}
+.al{display:grid;grid-template-columns:70px minmax(0,1fr);gap:12px;align-items:center;background:var(--card);border-radius:18px;padding:8px 14px 8px 8px;box-shadow:0 4px 0 #dcb37d}
+.al img{width:70px;height:70px}
+.sheet h3{font-size:22px;font-weight:600;margin:18px 0 10px}.sheet h3:first-child{margin-top:0}
+.veil{position:absolute;inset:0;background:#33202ba8;display:grid;place-items:center;padding:20px}
+.cardx{width:100%;max-width:350px;background:var(--paper);border-radius:24px;overflow:hidden;text-align:center;box-shadow:0 8px 0 var(--ink)}
+.cardx .awn{height:32px}
+.cardx .in{padding:14px 20px 22px;display:grid;gap:13px}
+.cardx p{font-size:18px;line-height:1.5;text-wrap:balance}
+.cardx .art{height:112px;margin:auto}
+.cardx .alt{background:var(--card)}
+.cardx .rep{justify-content:center;font-size:23px}
+</style>
+<section id="home">
+  <header><div class="awn"></div><h1>餓獸夜市</h1><p>把牠們餵飽，供品就保住了</p></header>
+  <nav><div id="prog"></div><button class="big" id="go">開始擺攤</button><button class="alt" id="cont" hidden>接著上次那一局</button>
+  <div class="row"><button class="alt" id="toMap">選晚上</button><button class="alt" id="toUp">強化</button><button class="alt" id="toBook">圖鑑</button></div><button id="snd" style="min-height:44px;color:#fff7e6">聲音：開</button></nav>
+</section>
+<section id="map" class="sheet" hidden><div class="awn"></div><header><button class="x" data-home aria-label="回首頁">‹</button><h2>選晚上</h2></header><div class="body"><div id="lvs"></div></div></section>
+<section id="ups" class="sheet" hidden><div class="awn"></div><header><button class="x" data-home aria-label="回首頁">‹</button><h2>強化</h2><div class="rep" id="rep"></div></header><div class="body"><div class="li" id="upl"></div></div></section>
+<section id="book" class="sheet" hidden><div class="awn"></div><header><button class="x" data-home aria-label="回首頁">‹</button><h2>圖鑑</h2></header><div class="body" id="bk"></div></section>
+<section id="veil" class="veil" hidden><div class="cardx"><div class="awn"></div><div class="in" id="card"></div></div></section>
+</div>
+
+<script src="engine.js"></script>
+<script src="art.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
